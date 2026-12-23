@@ -6,15 +6,36 @@ const root = document.documentElement;
 // ===== Carga: la escena 3D avisa cuando está lista =====
 const loaderBar = document.getElementById('loaderBar');
 const loaderPct = document.getElementById('loaderPct');
+const loaderText = document.getElementById('loaderText');
 let entered = false;
 // la escena 3D está andando
 let live = false;
 
-function setProgress(value) {
-    const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
-    if (loaderBar) loaderBar.style.transform = `scaleX(${pct / 100})`;
+// La escena avisa por etapas, a saltos; en pantalla el avance corre parejo detrás de esos avisos,
+// y el texto cuenta qué se está encendiendo.
+const STAGES = [[0, 'Encendiendo las luces'], [0.28, 'Armando el taller'], [0.6, 'Calibrando el brazo'], [0.84, 'Conectando los sensores']];
+let reached = 0.05;
+let shown = 0;
+let painted = 0;
+
+function paintProgress(now) {
+    const dt = Math.min((now - (painted || now)) / 1000, 0.1);
+    painted = now;
+    shown += (reached - shown) * (1 - Math.exp(-dt * 7));
+    if (reached - shown < 0.004) shown = reached;
+    const pct = Math.round(shown * 100);
+    if (loaderBar) loaderBar.style.transform = `scaleX(${shown})`;
     if (loaderPct) loaderPct.textContent = `${pct}%`;
+    if (loaderText) loaderText.textContent = STAGES.filter(([from]) => shown >= from).pop()[1];
+    // (sigue hasta alcanzar el último aviso, aunque la pantalla de carga ya se esté yendo)
+    if (root.classList.contains('is-loading') || shown < reached) requestAnimationFrame(paintProgress);
 }
+
+function setProgress(value) {
+    reached = Math.max(reached, Math.min(1, value));
+}
+
+requestAnimationFrame(paintProgress);
 
 // abre el sitio: con la escena 3D si ya está lista y, si no, con la foto fija del taller
 function enter() {
@@ -42,7 +63,7 @@ function canRender() {
     }
 }
 
-window.addEventListener('taller:progress', (e) => setProgress(e.detail * 0.9));
+window.addEventListener('taller:progress', (e) => setProgress(e.detail));
 
 window.addEventListener('taller:ready', () => {
     live = true;
@@ -85,8 +106,33 @@ const stations = document.querySelectorAll('.station');
 const railDots = document.querySelectorAll('.rail__dot');
 const navLinks = document.querySelectorAll('.nav__link');
 const GROUPS = { orbita: 'proyectos', fadely: 'proyectos', hefesto: 'proyectos', arduino: 'proyectos', 'sobre-mi': 'sobre-mi', contacto: 'contacto' };
+// el orden del recorrido y el nombre de cada parada (el de la columna de paradas)
+const ORDER = [...stations].map((station) => station.id);
+const NAMES = Object.fromEntries([...railDots].map((dot) => [dot.getAttribute('href').slice(1), dot.textContent.trim()]));
+// la lectura del pie: en qué parada se está
+const readout = document.getElementById('readout');
+const readoutIndex = document.getElementById('readoutIndex');
+const readoutName = document.getElementById('readoutName');
+let current = ORDER[0];
+let readoutTimer = 0;
 
 function setStation(id) {
+    current = id;
+    // La lectura se apaga, cambia de lado (va siempre del que deja libre el panel) y vuelve con los datos
+    // de la parada nueva. En el inicio no aparece: ese lugar es del aviso para deslizar.
+    if (readout) {
+        const at = ORDER.indexOf(id);
+        readout.classList.remove('is-on');
+        clearTimeout(readoutTimer);
+        if (at > 0) {
+            readoutTimer = setTimeout(() => {
+                readout.classList.toggle('is-left', document.getElementById(id).classList.contains('station--right'));
+                if (readoutIndex) readoutIndex.textContent = String(at).padStart(2, '0');
+                if (readoutName) readoutName.textContent = NAMES[id] || '';
+                readout.classList.add('is-on');
+            }, 260);
+        }
+    }
     stations.forEach((station) => station.classList.toggle('is-active', station.id === id));
     railDots.forEach((dot) => {
         const active = dot.getAttribute('href') === `#${id}`;
@@ -110,10 +156,59 @@ if ('IntersectionObserver' in window) {
     stations.forEach((station) => station.classList.add('is-active'));
 }
 
+// cuánto se lleva recorrido: mueve la línea de la columna de paradas y, en pantallas chicas, la de arriba
 const scrollHint = document.getElementById('scrollHint');
-window.addEventListener('scroll', () => {
+let scrollQueued = false;
+
+function onScroll() {
+    scrollQueued = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    root.style.setProperty('--progress', max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4) : '0');
     scrollHint?.classList.toggle('is-off', window.scrollY > 60);
+}
+
+window.addEventListener('scroll', () => {
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(onScroll);
 }, { passive: true });
+window.addEventListener('resize', onScroll);
+onScroll();
+
+// ===== La hora de Puerto Iguazú, junto al lugar =====
+const localTime = document.getElementById('localTime');
+
+if (localTime) {
+    try {
+        const clock = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false });
+        const hand = document.createElement('span');
+        const hint = document.createElement('span');
+        hint.className = 'sr-only';
+        hint.textContent = 'Hora local: ';
+        localTime.append(hint, hand);
+        const tell = () => { hand.textContent = `${clock.format(new Date())} hs`; };
+        tell();
+        localTime.hidden = false;
+        setInterval(tell, 15000);
+    } catch (_) {
+        // sin datos de husos horarios en el navegador, queda solo el lugar
+    }
+}
+
+// ===== La luz de cada panel acompaña al puntero =====
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.panel').forEach((panel) => {
+        panel.addEventListener('pointermove', (e) => {
+            const frame = panel.getBoundingClientRect();
+            panel.style.setProperty('--mx', `${Math.round(e.clientX - frame.left)}px`);
+            panel.style.setProperty('--my', `${Math.round(e.clientY - frame.top)}px`);
+        }, { passive: true });
+        panel.addEventListener('pointerleave', () => {
+            panel.style.removeProperty('--mx');
+            panel.style.removeProperty('--my');
+        });
+    });
+}
 
 // ===== Menú en pantallas chicas =====
 const navToggle = document.getElementById('navToggle');
@@ -147,21 +242,64 @@ window.matchMedia('(min-width: 900px)').addEventListener('change', (e) => {
     if (e.matches) setMobileNav(false);
 });
 
-// ===== Cartelito sobre los objetos de la escena =====
-const tip = document.getElementById('tip');
+// ===== La mira sobre los objetos de la escena =====
+// (taller.js la ubica y le da tamaño; acá se enciende y se le pone el nombre de lo que encuadra)
+const reticle = document.getElementById('reticle');
+const reticleName = document.getElementById('reticleName');
 
 window.addEventListener('taller:hover', (e) => {
-    if (!tip) return;
-    tip.classList.toggle('is-on', Boolean(e.detail));
-    if (e.detail) tip.textContent = `Ver ${e.detail.label}`;
+    if (!reticle) return;
+    reticle.classList.toggle('is-on', Boolean(e.detail));
+    if (e.detail && reticleName) reticleName.textContent = e.detail.label;
 });
 
-// (con el dedo no hay puntero que seguir)
-if (!window.matchMedia('(pointer: coarse)').matches) {
-    window.addEventListener('pointermove', (e) => {
-        if (tip) tip.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 18}px)`;
-    }, { passive: true });
+// ===== Los ángulos del brazo, en vivo, en la lectura del pie =====
+const joints = [0, 1, 2].map((i) => document.getElementById(`joint${i}`));
+
+window.addEventListener('taller:pose', (e) => {
+    if (!readout?.classList.contains('is-on')) return;
+    e.detail.forEach((angle, i) => {
+        if (!joints[i]) return;
+        // en grados, de -180 a 180, con signo y tres cifras: así el texto no baila al cambiar
+        const degrees = Math.round((((angle * 180 / Math.PI) % 360) + 540) % 360 - 180);
+        joints[i].textContent = `${degrees < 0 ? '−' : '+'}${String(Math.abs(degrees)).padStart(3, '0')}°`;
+    });
+});
+
+// ===== El taller como plano: un botón (y la tecla P) alternan entre la escena y su dibujo =====
+const draftToggle = document.getElementById('draftToggle');
+
+function toggleDraft() {
+    if (!draftToggle || draftToggle.hidden || !window.taller?.draft) return;
+    draftToggle.setAttribute('aria-pressed', String(window.taller.draft()));
 }
+
+draftToggle?.addEventListener('click', toggleDraft);
+
+// (el botón aparece cuando la escena completa está andando; con la foto fija o la versión liviana no hay plano)
+window.addEventListener('taller:ready', () => {
+    if (draftToggle) draftToggle.hidden = !window.taller?.canDraft;
+});
+
+window.addEventListener('taller:failed', () => {
+    if (draftToggle) draftToggle.hidden = true;
+});
+
+// ===== Teclado: las flechas pasan de una parada a la otra, y la P muestra el plano =====
+document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // (dentro de un campo, las teclas escriben)
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'p' || e.key === 'P') {
+        toggleDraft();
+        return;
+    }
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const next = ORDER[ORDER.indexOf(current) + (e.key === 'ArrowRight' ? 1 : -1)];
+    if (!next) return;
+    e.preventDefault();
+    document.getElementById(next)?.scrollIntoView();
+});
 
 //copiar email
 const copyEmail = document.getElementById('copyEmail');

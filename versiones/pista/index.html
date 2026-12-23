@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alexander Ibarra — Robótica, apps y plataformas web</title>
+    <meta name="description"
+        content="Portafolio de Alexander Ibarra: enseña robótica y desarrolla productos digitales. Cofundador de Órbita, fundador de Hefesto 3D y creador de Fadely y Arduino IOT. Puerto Iguazú, Misiones.">
+    <meta name="author" content="Alexander Ibarra">
+    <!-- versión de prueba: no se indexa hasta que se elija -->
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#08090B">
+    <meta name="color-scheme" content="dark">
+
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+    <!-- three.js para la escena 3D -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+            "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.core.js": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.core.min.js"
+        }
+    }
+    </script>
+    <script>
+        // con JavaScript, el sitio arranca tapado hasta que la escena esté lista (pista.js lo destapa);
+        // si pista.js no llega a arrancar, queda como sin JavaScript: todo a la vista
+        (function () {
+            var root = document.documentElement;
+            root.classList.add('js', 'is-cargando');
+            document.addEventListener('DOMContentLoaded', function () {
+                setTimeout(function () {
+                    if (!window.pistaArranco) root.classList.remove('js', 'is-cargando');
+                }, 1500);
+            });
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..115,500..800&family=Inter:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="pista.css">
+
+    <script type="module" src="pista.js"></script>
+</head>
+
+<body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <!-- Íconos: Lucide (interfaz) y Simple Icons (marcas) -->
+    <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+        <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+        <symbol id="i-square" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/></symbol>
+        <symbol id="b-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+        <symbol id="b-googleplay" viewBox="0 0 24 24"><path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></symbol>
+        <symbol id="b-apple" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+        <symbol id="b-linkedin" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
+    </svg>
+
+    <!-- la escena 3D va fija detrás de todo; sin ella queda el fondo estático -->
+    <div class="fondo" aria-hidden="true"></div>
+    <canvas class="escena" id="escena" aria-hidden="true"></canvas>
+    <div class="velo" aria-hidden="true"></div>
+
+    <!-- pantalla de carga -->
+    <div class="carga" id="carga" role="status" aria-live="polite">
+        <div class="carga__caja">
+            <p class="carga__nombre">Alexander Ibarra</p>
+            <p class="carga__texto">Encendiendo la pista</p>
+            <div class="carga__barra"><span></span></div>
+        </div>
+    </div>
+
+    <!------------- encabezado ------------->
+    <header class="cabecera" id="cabecera">
+        <a class="marca" href="#inicio" aria-label="Alexander Ibarra, ir al inicio">
+            <img src="/assets/favicon.svg" width="28" height="28" alt="">
+            <span>Alexander Ibarra</span>
+        </a>
+
+        <nav class="menu" aria-label="Secciones">
+            <a class="menu__enlace" href="#orbita" data-grupo="proyectos">Proyectos</a>
+            <a class="menu__enlace" href="#sobre-mi" data-grupo="sobre-mi">Sobre mí</a>
+            <a class="menu__enlace" href="#contacto" data-grupo="contacto">Contacto</a>
+        </nav>
+
+        <a class="btn btn--primario btn--chico cabecera__cta" href="#contacto">Hablemos</a>
+        <button class="btn-icono cabecera__abrir" id="abrirMenu" type="button" aria-expanded="false"
+            aria-controls="menuMovil" aria-label="Abrir menú">
+            <svg class="icono icono--menu" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>
+            <svg class="icono icono--cerrar" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+        </button>
+    </header>
+
+    <!-- menú en pantallas chicas -->
+    <div class="menu-movil" id="menuMovil" hidden>
+        <nav class="menu-movil__lista" aria-label="Secciones">
+            <a href="#orbita">Órbita</a>
+            <a href="#fadely">Fadely</a>
+            <a href="#hefesto">Hefesto 3D</a>
+            <a href="#arduino">Arduino IOT</a>
+            <a href="#sobre-mi">Sobre mí</a>
+            <a href="#contacto">Contacto</a>
+            <button type="button" data-abrir-lab>Probar el robot</button>
+        </nav>
+    </div>
+
+    <main id="contenido">
+
+        <!------------- inicio ------------->
+        <section class="parada parada--inicio" id="inicio" aria-labelledby="titulo-inicio">
+            <div class="hero">
+                <p class="hero__lugar">
+                    Puerto Iguazú, Misiones<span class="hero__pais"> · Argentina</span><span id="localTime" hidden></span>
+                </p>
+                <h1 class="hero__titulo" id="titulo-inicio"><span class="renglon"><span>Alexander</span></span>
+                    <span class="renglon"><span>Ibarra</span></span></h1>
+                <p class="hero__rol">Robótica, apps y plataformas web.</p>
+                <p class="hero__texto">Enseño robótica y desarrollo productos digitales. Soy cofundador y CPO de
+                    Órbita, fundador de Hefesto 3D y tengo tres apps en Google Play, dos de ellas también en el
+                    App Store.</p>
+                <p class="hero__texto hero__texto--idea">Este portafolio es una pista de competencia. La recorre
+                    un seguidor de línea simulado de verdad, con sus ocho sensores y su control PID: bajá y va
+                    de parada en parada.</p>
+                <div class="hero__acciones">
+                    <a class="btn btn--primario" href="#orbita">
+                        Ver proyectos
+                        <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg>
+                    </a>
+                    <a class="btn btn--borde" href="/assets/Alexander_Ibarra_CV.pdf" download>
+                        Descargar CV
+                        <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!------------- Órbita ------------->
+        <section class="parada parada--izq" id="orbita" aria-labelledby="titulo-orbita">
+            <article class="panel">
+                <figure class="muestra muestra--web">
+                    <div class="marco marco--navegador">
+                        <div class="marco__barra" aria-hidden="true"><i></i><i></i><i></i><span>orbita.site</span></div>
+                        <img src="/assets/projects/orbita-home-720.webp"
+                            srcset="/assets/projects/orbita-home-720.webp 720w, /assets/projects/orbita-home.webp 1440w"
+                            sizes="(min-width: 900px) 520px, 92vw" width="1440" height="900"
+                            alt="Página de inicio de Órbita" loading="lazy" decoding="async">
+                    </div>
+                    <div class="marco marco--navegador marco--segundo">
+                        <div class="marco__barra" aria-hidden="true"><i></i><i></i><i></i></div>
+                        <img src="/assets/projects/orbita-panel-400.webp"
+                            srcset="/assets/projects/orbita-panel-400.webp 400w, /assets/projects/orbita-panel-800.webp 800w"
+                            sizes="260px" width="800" height="500" alt="Panel de gestión de Órbita con ventas, pedidos y alertas"
+                            loading="lazy" decoding="async">
+                    </div>
+                </figure>
+
+                <header class="panel__cabeza">
+                    <img class="panel__logo" src="/assets/projects/orbita-logo.webp" width="160" height="160" alt=""
+                        loading="lazy" decoding="async">
+                    <div>
+                        <h2 class="panel__titulo" id="titulo-orbita">Órbita</h2>
+                        <p class="panel__tipo">SaaS de e-commerce <span class="estado">En producción</span></p>
+                    </div>
+                </header>
+
+                <p class="panel__lema">Una tienda online propia para cada comercio.</p>
+                <p class="panel__texto">Catálogo, stock, ventas y clientes en un solo panel. La fundé con dos
+                    compañeros de facultad y dirijo el producto.</p>
+
+                <ul class="hechos">
+                    <li>Demo abierta para probar</li>
+                    <li>Catálogo, stock y ventas en un panel</li>
+                    <li>Asistente de IA Orbi</li>
+                </ul>
+
+                <dl class="ficha">
+                    <div>
+                        <dt>Rol</dt>
+                        <dd>Cofundador y CPO, con
+                            <!-- Portafolios de los cofundadores: reemplazá cada href por el link de su portafolio. -->
+                            <a href="https://www.orbita.site/nosotros" target="_blank" rel="noopener">Mateo Rojas
+                                (CEO)<span class="sr-only"> (abre en una pestaña nueva)</span></a> y
+                            <a href="https://www.orbita.site/nosotros" target="_blank" rel="noopener">Alan Vega
+                                (CTO)<span class="sr-only"> (abre en una pestaña nueva)</span></a>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Frontend</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>Next.js 16</li>
+                                <li>React 19</li>
+                                <li>TypeScript</li>
+                                <li>Tailwind CSS</li>
+                                <li>TanStack Query</li>
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Backend</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>NestJS 11</li>
+                                <li>Prisma</li>
+                                <li>PostgreSQL</li>
+                                <li>JWT + Argon2</li>
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>IA</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>Gemini</li>
+                                <li>Groq</li>
+                                <li>ONNX Runtime</li>
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Infra</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>Google Cloud Run</li>
+                                <li>Vercel</li>
+                                <li>Cloudflare R2</li>
+                                <li>GitHub Actions</li>
+                            </ul>
+                        </dd>
+                    </div>
+                </dl>
+
+                <div class="panel__acciones">
+                    <a class="btn btn--primario" href="https://www.orbita.site/" target="_blank" rel="noopener">
+                        Visitar orbita.site
+                        <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg>
+                        <span class="sr-only">(abre en una pestaña nueva)</span>
+                    </a>
+                    <a class="btn btn--borde" href="https://demo.orbita.site/" target="_blank" rel="noopener">
+                        Probar la demo
+                        <span class="sr-only">(abre en una pestaña nueva)</span>
+                    </a>
+                </div>
+            </article>
+        </section>
+
+        <!------------- Fadely ------------->
+        <section class="parada parada--der" id="fadely" aria-labelledby="titulo-fadely">
+            <article class="panel panel--app">
+                <figure class="muestra muestra--app">
+                    <div class="marco marco--telefono">
+                        <img src="/assets/projects/fadely-pantalla.webp" width="534" height="1194"
+                            alt="Pantalla de bienvenida de Fadely" loading="lazy" decoding="async">
+                    </div>
+                </figure>
+
+                <div class="panel__cuerpo">
+                    <header class="panel__cabeza">
+                        <img class="panel__logo" src="/assets/projects/fadely-logo.webp" width="160" height="160"
+                            alt="" loading="lazy" decoding="async">
+                        <div>
+                            <h2 class="panel__titulo" id="titulo-fadely">Fadely</h2>
+                            <p class="panel__tipo">App Android y iOS <span class="estado">En desarrollo activo</span></p>
+                        </div>
+                    </header>
+
+                    <p class="panel__lema">Turnos de barbería en Puerto Iguazú, sin llamadas ni esperas.</p>
+                    <p class="panel__texto">El cliente reserva cuando quiere y la barbería maneja agenda, servicios y
+                        equipo desde el teléfono. Está pensada para una zona de frontera: tolera los cortes de señal y
+                        avisa cuando algo no se pudo guardar.</p>
+
+                    <ul class="puntos">
+                        <li>Alta de la barbería en cuatro pasos guiados</li>
+                        <li>Equipo con códigos de vinculación y permisos</li>
+                        <li>Reservas con varios servicios y cola virtual</li>
+                    </ul>
+
+                    <dl class="ficha">
+                        <div>
+                            <dt>Rol</dt>
+                            <dd>Producto, diseño y desarrollo</dd>
+                        </div>
+                        <div>
+                            <dt>App</dt>
+                            <dd>
+                                <ul class="lista">
+                                    <li>Flutter</li>
+                                    <li>Dart</li>
+                                    <li>Riverpod</li>
+                                    <li>GoRouter</li>
+                                </ul>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Backend</dt>
+                            <dd>
+                                <ul class="lista">
+                                    <li>Supabase</li>
+                                    <li>PostgreSQL</li>
+                                    <li>Row Level Security</li>
+                                    <li>Edge Functions</li>
+                                </ul>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Servicios</dt>
+                            <dd>
+                                <ul class="lista">
+                                    <li>Hive · sin conexión</li>
+                                    <li>Firebase Cloud Messaging</li>
+                                    <li>OpenStreetMap</li>
+                                </ul>
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <div class="panel__acciones">
+                        <a class="btn btn--primario" href="https://play.google.com/store/apps/details?id=com.ibarra.fadely"
+                            target="_blank" rel="noopener">
+                            <svg class="icono icono--marca" aria-hidden="true" focusable="false"><use href="#b-googleplay"/></svg>
+                            Google Play
+                            <span class="sr-only">(abre en una pestaña nueva)</span>
+                        </a>
+                        <a class="btn btn--borde" href="https://apps.apple.com/app/id6829031654" target="_blank" rel="noopener">
+                            <svg class="icono icono--marca" aria-hidden="true" focusable="false"><use href="#b-apple"/></svg>
+                            App Store
+                            <span class="sr-only">(abre en una pestaña nueva)</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!------------- Hefesto 3D ------------->
+        <section class="parada parada--izq" id="hefesto" aria-labelledby="titulo-hefesto">
+            <article class="panel">
+                <figure class="muestra muestra--web">
+                    <div class="marco marco--navegador">
+                        <div class="marco__barra" aria-hidden="true"><i></i><i></i><i></i><span>hefesto3d.com.ar</span></div>
+                        <img src="/assets/projects/hefesto-catalogo-720.webp"
+                            srcset="/assets/projects/hefesto-catalogo-720.webp 720w, /assets/projects/hefesto-catalogo.webp 1440w"
+                            sizes="(min-width: 900px) 520px, 92vw" width="1440" height="900"
+                            alt="Catálogo de Hefesto 3D con productos impresos en 3D" loading="lazy" decoding="async">
+                    </div>
+                </figure>
+
+                <header class="panel__cabeza">
+                    <img class="panel__logo" src="/assets/projects/hefesto-logo.webp" width="160" height="160" alt=""
+                        loading="lazy" decoding="async">
+                    <div>
+                        <h2 class="panel__titulo" id="titulo-hefesto">Hefesto 3D</h2>
+                        <p class="panel__tipo">Vidriera digital · web y app <span class="estado">En producción</span></p>
+                    </div>
+                </header>
+
+                <p class="panel__lema">Impresión 3D a pedido: el catálogo de mi emprendimiento.</p>
+                <p class="panel__texto">Más de cien productos con filtros por categoría, pedidos a medida y un panel de
+                    gestión propio. Puede funcionar como tienda con checkout; hoy la uso como vidriera digital, y cada
+                    consulta sale directo a WhatsApp.</p>
+
+                <ul class="puntos">
+                    <li>Catálogo, ofertas y pedidos a medida</li>
+                    <li>Panel de gestión para productos y pedidos</li>
+                    <li>App para Android y iPhone, con el catálogo y el panel del equipo</li>
+                </ul>
+
+                <dl class="ficha">
+                    <div>
+                        <dt>Rol</dt>
+                        <dd>Fundador · diseño y desarrollo full-stack</dd>
+                    </div>
+                    <div>
+                        <dt>Frontend</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>Next.js 16 · App Router</li>
+                                <li>React 19</li>
+                                <li>TypeScript</li>
+                                <li>Tailwind CSS 4</li>
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>App</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>Flutter</li>
+                                <li>Dart</li>
+                                <li>API compartida con la web</li>
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Datos</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>PostgreSQL</li>
+                                <li>Drizzle ORM</li>
+                                <li>Supabase Auth</li>
+                                <li>Zod</li>
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Calidad</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>Vitest</li>
+                                <li>Playwright</li>
+                                <li>GitHub Actions</li>
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Infra</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>Vercel</li>
+                                <li>Resend</li>
+                            </ul>
+                        </dd>
+                    </div>
+                </dl>
+
+                <div class="panel__acciones">
+                    <a class="btn btn--primario" href="https://hefesto3d.com.ar/" target="_blank" rel="noopener">
+                        Visitar hefesto3d.com.ar
+                        <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg>
+                        <span class="sr-only">(abre en una pestaña nueva)</span>
+                    </a>
+                    <a class="btn btn--borde" href="https://play.google.com/store/apps/details?id=ar.com.hefesto3d.hefesto" target="_blank" rel="noopener">
+                        <svg class="icono icono--marca" aria-hidden="true" focusable="false"><use href="#b-googleplay"/></svg>
+                        Google Play
+                        <span class="sr-only">(abre en una pestaña nueva)</span>
+                    </a>
+                    <a class="btn btn--borde" href="https://apps.apple.com/ar/app/id6834978841" target="_blank" rel="noopener">
+                        <svg class="icono icono--marca" aria-hidden="true" focusable="false"><use href="#b-apple"/></svg>
+                        App Store
+                        <span class="sr-only">(abre en una pestaña nueva)</span>
+                    </a>
+                </div>
+            </article>
+        </section>
+
+        <!------------- Arduino IOT ------------->
+        <section class="parada parada--der" id="arduino" aria-labelledby="titulo-arduino">
+            <article class="panel panel--app">
+                <figure class="muestra muestra--app">
+                    <div class="marco marco--telefono">
+                        <img src="/assets/projects/arduino-iot-270.webp"
+                            srcset="/assets/projects/arduino-iot-270.webp 270w, /assets/projects/arduino-iot.webp 540w"
+                            sizes="200px" width="540" height="1200"
+                            alt="Panel de Arduino IOT con temperatura, humedad y calidad del aire en vivo"
+                            loading="lazy" decoding="async">
+                    </div>
+                </figure>
+
+                <div class="panel__cuerpo">
+                    <header class="panel__cabeza">
+                        <img class="panel__logo" src="/assets/projects/arduino-iot-logo.webp" width="160" height="160"
+                            alt="" loading="lazy" decoding="async">
+                        <div>
+                            <h2 class="panel__titulo" id="titulo-arduino">Arduino IOT</h2>
+                            <p class="panel__tipo">App Android · IoT <span class="estado">Publicada · v2.0</span></p>
+                        </div>
+                    </header>
+
+                    <p class="panel__lema">Los sensores de tu Arduino en el teléfono, por Bluetooth y con alarmas al
+                        instante.</p>
+                    <p class="panel__texto">Se conecta a módulos HC-05 y HC-06 y muestra en vivo temperatura, humedad,
+                        calidad del aire, llama y sonido. Las alarmas de fuego, gas y temperatura corren en el Arduino:
+                        suenan aunque el teléfono no esté conectado y pueden llamar solas a un número de emergencia.
+                        Desde la app también se manejan el LED, el relé, el buzzer y una pantalla LCD, y se elige el pin
+                        de cada módulo sin tocar el código. Trae un modo demo para probarla sin hardware.</p>
+
+                    <dl class="ficha">
+                        <div>
+                            <dt>Rol</dt>
+                            <dd>Diseño, app y firmware</dd>
+                        </div>
+                        <div>
+                            <dt>App</dt>
+                            <dd>
+                                <ul class="lista">
+                                    <li>Flutter</li>
+                                    <li>Dart</li>
+                                    <li>Bluetooth SPP</li>
+                                    <li>Tests del protocolo</li>
+                                </ul>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Firmware</dt>
+                            <dd>
+                                <ul class="lista">
+                                    <li>Arduino · C++</li>
+                                    <li>Protocolo serie propio</li>
+                                    <li>EEPROM</li>
+                                </ul>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Hardware</dt>
+                            <dd>
+                                <ul class="lista">
+                                    <li>HC-05 / HC-06</li>
+                                    <li>DHT11</li>
+                                    <li>MQ135</li>
+                                    <li>LCD I²C</li>
+                                </ul>
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <div class="panel__acciones">
+                        <a class="btn btn--primario" href="https://play.google.com/store/apps/details?id=com.alexander.appiot"
+                            target="_blank" rel="noopener">
+                            <svg class="icono icono--marca" aria-hidden="true" focusable="false"><use href="#b-googleplay"/></svg>
+                            Ver en Google Play
+                            <span class="sr-only">(abre en una pestaña nueva)</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!------------- sobre mí ------------->
+        <section class="parada parada--izq" id="sobre-mi" aria-labelledby="titulo-sobre-mi">
+            <article class="panel panel--sobre">
+                <header class="sobre__cabeza">
+                    <img class="sobre__foto" src="/assets/alexander-ibarra-480.webp" width="480" height="600"
+                        alt="Retrato de Alexander Ibarra" loading="lazy" decoding="async">
+                    <div>
+                        <p class="panel__tipo">Sobre mí</p>
+                        <h2 class="panel__titulo" id="titulo-sobre-mi">La robótica es lo mío.</h2>
+                    </div>
+                </header>
+
+                <p class="panel__texto">Desde 2021 doy clases de robótica y programación en la Escuela de Robótica:
+                    Arduino, ESP32, sensores, impresión 3D y equipos de estudiantes que llevan sus proyectos a ferias y
+                    competencias de la Red Maker.</p>
+                <p class="panel__texto">Con esa misma lógica de armar, probar y terminar construyo software: apps en
+                    Flutter y plataformas web que negocios reales usan. También soy fundador de Hefesto 3D, mi
+                    emprendimiento de impresión 3D a pedido.</p>
+
+                <ol class="trayectoria">
+                    <li><span>Hoy</span><strong>Cofundador y CPO</strong> Órbita</li>
+                    <li><span>Hoy</span><strong>Fundador</strong> Hefesto 3D</li>
+                    <li><span>2021 — hoy</span><strong>Facilitador técnico</strong> Escuela de Robótica</li>
+                    <li><span>2026</span><strong>Analista de Sistemas</strong> IAES</li>
+                </ol>
+
+                <dl class="ficha">
+                    <div>
+                        <dt>Robótica</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>Arduino</li>
+                                <li>ESP32</li>
+                                <li>Sensores</li>
+                                <li>Impresión 3D</li>
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Software</dt>
+                        <dd>
+                            <ul class="lista">
+                                <li>Flutter</li>
+                                <li>Dart</li>
+                                <li>Next.js</li>
+                                <li>React</li>
+                                <li>TypeScript</li>
+                                <li>Supabase</li>
+                                <li>PostgreSQL</li>
+                                <li>Firebase</li>
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>GitHub</dt>
+                        <dd>
+                            <a href="https://github.com/ale050417" target="_blank" rel="noopener"><span
+                                    id="activitySummary">Ver perfil</span><span class="sr-only"> (abre en una pestaña
+                                    nueva)</span></a>
+                        </dd>
+                    </div>
+                </dl>
+
+                <div class="panel__acciones">
+                    <a class="btn btn--primario" href="#contacto">Hablemos</a>
+                    <a class="btn btn--borde" href="/assets/Alexander_Ibarra_CV.pdf" download>
+                        Descargar CV
+                        <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+                    </a>
+                    <button class="btn btn--texto" type="button" data-abrir-lab>
+                        <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-sliders"/></svg>
+                        Probar el robot
+                    </button>
+                </div>
+            </article>
+        </section>
+
+        <!------------- contacto ------------->
+        <section class="parada parada--der" id="contacto" aria-labelledby="titulo-contacto">
+            <article class="panel panel--contacto">
+                <p class="panel__tipo">Contacto</p>
+                <h2 class="panel__titulo" id="titulo-contacto">¿Armamos algo?</h2>
+                <p class="panel__texto">Escribime por el medio que prefieras. Respondo en 24 a 48 horas.</p>
+
+                <ul class="canales">
+                    <li>
+                        <a class="canal" href="mailto:alexanderibarra.dev@gmail.com">
+                            <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>
+                            <span id="emailText">alexanderibarra.dev@gmail.com</span>
+                        </a>
+                        <button class="copy-btn" id="copyEmail" type="button" aria-label="Copiar el email">
+                            <svg class="icono icono--copiar" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>
+                            <svg class="icono icono--listo" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
+                            <span class="copy-btn__label">Copiar</span>
+                        </button>
+                    </li>
+                    <li>
+                        <a class="canal" href="https://www.linkedin.com/in/alexander-ibarra-179238170/" target="_blank"
+                            rel="noopener">
+                            <svg class="icono icono--marca" aria-hidden="true" focusable="false"><use href="#b-linkedin"/></svg>
+                            LinkedIn
+                            <span class="sr-only">(abre en una pestaña nueva)</span>
+                        </a>
+                        <a class="canal" href="https://github.com/ale050417" target="_blank" rel="noopener">
+                            <svg class="icono icono--marca" aria-hidden="true" focusable="false"><use href="#b-github"/></svg>
+                            GitHub
+                            <span class="sr-only">(abre en una pestaña nueva)</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <form class="formulario" id="contactForm" novalidate>
+                    <div class="form-status" id="formStatus" role="status" tabindex="-1" hidden></div>
+
+                    <div class="campos">
+                        <div class="campo">
+                            <label for="name">Nombre</label>
+                            <input type="text" id="name" name="name" autocomplete="name" required>
+                            <p class="campo__error" id="name-error" hidden></p>
+                        </div>
+                        <div class="campo">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required>
+                            <p class="campo__error" id="email-error" hidden></p>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="message">Mensaje</label>
+                        <textarea id="message" name="message" rows="4" required></textarea>
+                        <p class="campo__error" id="message-error" hidden></p>
+                    </div>
+
+                    <!-- anti-spam simple (campo trampa invisible) -->
+                    <div class="campo--trampa" aria-hidden="true">
+                        <label for="website">No completar</label>
+                        <input type="text" id="website" name="website" autocomplete="off" tabindex="-1">
+                    </div>
+
+                    <button class="btn btn--primario btn--ancho" id="contactSubmit" type="submit">
+                        <span class="btn__label">Enviar mensaje</span>
+                        <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-send"/></svg>
+                    </button>
+                </form>
+
+                <p class="panel__pie">
+                    <span id="tVisita" hidden></span>
+                    © <span id="year">2026</span> Alexander Ibarra · Hecho en Puerto Iguazú.
+                </p>
+            </article>
+        </section>
+    </main>
+
+    <!-- tablero del robot: chico, al pie. Abre el laboratorio. (Lo arma pista.js si hay escena.) -->
+    <aside class="tablero" id="tablero" aria-label="Robot" hidden>
+        <svg class="tablero__mapa" id="mapa" viewBox="0 0 100 64" aria-hidden="true" focusable="false">
+            <path id="mapaPista"/>
+            <circle id="mapaRobot" r="3"/>
+        </svg>
+        <div class="tablero__datos" aria-hidden="true">
+            <div class="sensores" id="sensores"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="tablero__linea"><b id="tVelocidad">0,00</b> m/s <span id="tModo">detenido</span></p>
+        </div>
+        <button class="btn btn--borde btn--chico" id="abrirLab" type="button" aria-expanded="false"
+            aria-controls="laboratorio">
+            <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-sliders"/></svg>
+            Laboratorio
+        </button>
+    </aside>
+
+    <!-- laboratorio: sintonizar el PID y largar vueltas libres. Cerrado por defecto. -->
+    <aside class="lab" id="laboratorio" aria-labelledby="titulo-lab" hidden>
+        <header class="lab__cabeza">
+            <h2 class="lab__titulo" id="titulo-lab">Laboratorio</h2>
+            <button class="btn-icono" id="cerrarLab" type="button" aria-label="Cerrar el laboratorio">
+                <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+            </button>
+        </header>
+
+        <p class="lab__texto">El robot lee la línea con ocho sensores y corrige el rumbo con un control PID. Cambiá las
+            ganancias y mirá cómo responde: la estela muestra por dónde pasó.</p>
+
+        <div class="lab__grupo" role="group" aria-label="Sintonías de ejemplo">
+            <div class="presets" id="presets"></div>
+            <p class="lab__nota" id="presetNota" aria-live="polite"></p>
+        </div>
+
+        <div class="lab__grupo">
+            <div class="deslizador">
+                <label for="kp">Kp <span>proporcional</span></label>
+                <input type="range" id="kp" min="0" max="24" step="0.5">
+                <output for="kp" id="kpValor"></output>
+            </div>
+            <div class="deslizador">
+                <label for="ki">Ki <span>integral</span></label>
+                <input type="range" id="ki" min="0" max="4" step="0.1">
+                <output for="ki" id="kiValor"></output>
+            </div>
+            <div class="deslizador">
+                <label for="kd">Kd <span>derivativo</span></label>
+                <input type="range" id="kd" min="0" max="1" step="0.02">
+                <output for="kd" id="kdValor"></output>
+            </div>
+            <div class="deslizador">
+                <label for="velocidad">Velocidad <span>en recta</span></label>
+                <input type="range" id="velocidad" min="6" max="20" step="0.5">
+                <output for="velocidad" id="velocidadValor"></output>
+            </div>
+        </div>
+
+        <div class="lab__grupo lab__vuelta">
+            <button class="btn btn--primario btn--ancho" id="vueltaLibre" type="button" aria-pressed="false">
+                <svg class="icono icono--largar" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>
+                <svg class="icono icono--detener" aria-hidden="true" focusable="false"><use href="#i-square"/></svg>
+                <span class="btn__texto">Largar vuelta libre</span>
+            </button>
+            <dl class="tiempos">
+                <div><dt>Vuelta</dt><dd id="tVuelta">—</dd></div>
+                <div><dt>Mejor</dt><dd id="tMejor">—</dd></div>
+                <div><dt>Referencia</dt><dd id="tReferencia">—</dd></div>
+            </dl>
+            <p class="lab__nota" id="vueltaNota" aria-live="polite">La referencia es la vuelta que da el simulador con
+                la sintonía de fábrica.</p>
+        </div>
+
+        <div class="lab__grupo" aria-hidden="true">
+            <div class="lectura">
+                <span>Error</span>
+                <div class="lectura__barra"><i id="bError"></i></div>
+                <b id="vError">+0,00</b>
+            </div>
+            <div class="lectura">
+                <span>Motores</span>
+                <div class="lectura__motores"><i id="bIzq"></i><i id="bDer"></i></div>
+                <b id="vMotores">0 · 0</b>
+            </div>
+        </div>
+
+        <details class="lab__codigo">
+            <summary>Ver el lazo de control</summary>
+            <pre><code><span class="c">// corre 240 veces por segundo</span>
+<span class="k">float</span> error = leerLinea();          <span class="c">// <b id="cError">+0.00</b></span>
+integral += error * dt;
+<span class="k">float</span> derivada = (error - anterior) / dt;
+
+<span class="k">float</span> u = <b id="cKp">6.0</b> * error            <span class="c">// P <b id="cP">+0.00</b></span>
+        + <b id="cKi">0.5</b> * integral         <span class="c">// I <b id="cI">+0.00</b></span>
+        + <b id="cKd">0.36</b> * derivada;       <span class="c">// D <b id="cD">+0.00</b></span>
+
+analogWrite(MOTOR_IZQ, base + u);    <span class="c">// <b id="cIzq">0</b></span>
+analogWrite(MOTOR_DER, base - u);    <span class="c">// <b id="cDer">0</b></span>
+anterior = error;</code></pre>
+        </details>
+
+        <button class="btn btn--texto" id="restablecer" type="button">Volver a la sintonía de fábrica</button>
+    </aside>
+
+    <!-- avisos del robot (perdió la línea, vuelta récord) -->
+    <p class="aviso" id="aviso" role="status" aria-live="polite" hidden></p>
+</body>
+
+</html>

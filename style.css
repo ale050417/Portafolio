@@ -5,6 +5,8 @@
 
     --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
     --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* la de las etiquetas técnicas: números de parada, capas del stack, lecturas */
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
     --bg: #04060A;
     --fg: #F2F5F7;
@@ -166,7 +168,20 @@ p {
 .scene {
     display: block;
     touch-action: pan-y;
+    /* el taller se gira arrastrando */
+    cursor: grab;
     transition: opacity .9s var(--ease), visibility .9s;
+}
+
+body.is-pointing .scene {
+    cursor: pointer;
+}
+
+body.is-turning,
+body.is-turning .scene {
+    cursor: grabbing;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 html.no-3d .scene,
@@ -191,6 +206,12 @@ html:not(.js) .scene-still {
     display: block;
 }
 
+/* lo que solo vale con la escena andando (girarla, tocar sus objetos) no se promete con la foto fija */
+html.no-3d .live-only,
+html:not(.js) .live-only {
+    display: none;
+}
+
 @media (orientation: portrait) {
     .scene-still {
         background-image:
@@ -210,9 +231,39 @@ html:not(.js) .scene-still {
     left: 0;
     z-index: 1;
     pointer-events: none;
-    background:
-        linear-gradient(to bottom, rgba(4, 6, 10, .55), transparent 18%),
-        radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(4, 6, 10, .6) 100%);
+    background: radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(4, 6, 10, .6) 100%);
+}
+
+/* Franja que se oscurece hacia arriba, por encima de los paneles y por debajo del encabezado:
+   lo que pasa por ahí se pierde en ella en vez de chocar con el nombre y el menú. */
+.top-fade {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 38;
+    height: 124px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(4, 6, 10, .9), rgba(4, 6, 10, .62) 42%, rgba(4, 6, 10, 0));
+}
+
+/* cuánto se lleva recorrido: una línea fina arriba (script.js actualiza --progress al deslizar) */
+.progress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 60;
+    height: 2px;
+    pointer-events: none;
+    background-image: linear-gradient(90deg, var(--teal), var(--blue));
+    box-shadow: 0 0 12px var(--teal);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+}
+
+html:not(.js) .progress {
+    display: none;
 }
 
 /*--------------------- piezas --------------------------*/
@@ -282,6 +333,44 @@ a:hover .icon:has(use[href="#i-download"]) {
         0 16px 44px -8px color-mix(in srgb, var(--accent) 90%, transparent);
 }
 
+/* un destello que cruza el botón al pasar el puntero */
+.btn--glow {
+    overflow: hidden;
+}
+
+.btn--glow::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 36%;
+    background-image: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent);
+    opacity: 0;
+    transform: translateX(-160%) skewX(-18deg);
+    pointer-events: none;
+}
+
+.btn--glow:hover::after {
+    animation: destello .75s var(--ease);
+}
+
+@keyframes destello {
+    0% {
+        opacity: 0;
+        transform: translateX(-160%) skewX(-18deg);
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(420%) skewX(-18deg);
+    }
+}
+
 .btn--glass {
     border-color: var(--line-strong);
     background-color: rgba(255, 255, 255, .06);
@@ -344,6 +433,16 @@ a:hover .icon:has(use[href="#i-download"]) {
     color: var(--fg-2);
 }
 
+/* la hora local, separada del lugar por una línea */
+.pill__time {
+    padding-left: 10px;
+    border-left: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: .8125rem;
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+}
+
 .pill__dot,
 .status__dot {
     position: relative;
@@ -393,7 +492,14 @@ a:hover .icon:has(use[href="#i-download"]) {
     display: grid;
     place-items: center;
     background-color: var(--bg);
-    background-image: radial-gradient(50% 40% at 50% 50%, rgba(79, 198, 206, .12), transparent 70%);
+    /* un resplandor al centro sobre la misma cuadrícula del piso del taller */
+    background-image:
+        radial-gradient(46% 40% at 50% 50%, rgba(79, 198, 206, .15), transparent 72%),
+        radial-gradient(90% 90% at 50% 50%, transparent 30%, var(--bg) 78%),
+        linear-gradient(rgba(79, 198, 206, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79, 198, 206, .07) 1px, transparent 1px);
+    background-position: center;
+    background-size: auto, auto, 56px 56px, 56px 56px;
     transition: opacity .9s var(--ease), visibility .9s;
 }
 
@@ -452,10 +558,23 @@ html:not(.js) .loader {
     letter-spacing: -.02em;
 }
 
+/* a la izquierda lo que se está haciendo, a la derecha cuánto va */
 .loader__text {
-    font-size: .875rem;
-    color: var(--fg-3);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--fg-2);
     font-variant-numeric: tabular-nums;
+}
+
+.loader__text span:last-child {
+    color: var(--teal);
 }
 
 .loader__bar {
@@ -553,6 +672,26 @@ html:not(.js) .loader {
     display: none;
 }
 
+/* el botón que muestra el taller como plano: encendido toma el color del sitio */
+.draft-toggle {
+    gap: 8px;
+    padding: 0 14px 0 12px;
+    background-color: var(--glass);
+    color: var(--fg-2);
+}
+
+.draft-toggle .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.draft-toggle[aria-pressed="true"] {
+    border-color: var(--teal);
+    background-color: rgba(79, 198, 206, .14);
+    box-shadow: 0 0 22px -6px var(--teal);
+    color: var(--teal);
+}
+
 .nav-toggle .icon--close,
 .nav-toggle[aria-expanded="true"] .icon--menu {
     display: none;
@@ -599,7 +738,7 @@ html:not(.js) .nav-toggle {
 }
 
 .mobile-nav__link span {
-    font-family: var(--font-body);
+    font-family: var(--font-mono);
     font-size: .8125rem;
     letter-spacing: 0;
     color: var(--teal);
@@ -616,8 +755,29 @@ html:not(.js) .nav-toggle {
     transform: translateY(-50%);
 }
 
+/* la línea que une las paradas, y encima el tramo ya recorrido */
+.rail::before,
+.rail::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 50%;
+    width: 1px;
+    margin-left: -.5px;
+    background-color: rgba(255, 255, 255, .14);
+}
+
+.rail::after {
+    background-image: linear-gradient(to bottom, var(--teal), var(--blue));
+    box-shadow: 0 0 10px var(--teal);
+    transform: scaleY(var(--progress, 0));
+    transform-origin: top;
+}
+
 .rail__dot {
     position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
     width: 28px;
@@ -629,7 +789,8 @@ html:not(.js) .nav-toggle {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background-color: rgba(255, 255, 255, .32);
+    /* (opaco, para que la línea no se vea a través del punto) */
+    background-color: #5d6773;
     transition: transform .3s var(--ease), background-color .3s var(--ease), box-shadow .3s var(--ease);
 }
 
@@ -662,28 +823,196 @@ html:not(.js) .nav-toggle {
     transform: none;
 }
 
-.tip {
+/* La mira: cuatro esquinas que se cierran sobre el objeto de la escena que está bajo el puntero, con su
+   nombre. Va por debajo de los paneles (taller.js le da lugar y tamaño cuadro a cuadro). */
+.reticle {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 35;
-    padding: 7px 13px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background-color: var(--glass-strong);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 0 24px -6px var(--teal);
-    font-size: .8438rem;
-    font-weight: 500;
-    white-space: nowrap;
-    opacity: 0;
+    z-index: 1;
+    width: 0;
+    height: 0;
     pointer-events: none;
-    transition: opacity .2s var(--ease);
+    opacity: 0;
+    transition: opacity .25s var(--ease);
 }
 
-.tip.is-on {
+.reticle.is-on {
     opacity: 1;
+}
+
+.reticle i {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 0 solid var(--teal);
+    filter: drop-shadow(0 0 6px var(--teal));
+}
+
+.reticle i:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-top-left-radius: 5px;
+}
+
+.reticle i:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-top-width: 2px;
+    border-right-width: 2px;
+    border-top-right-radius: 5px;
+}
+
+.reticle i:nth-child(3) {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+    border-bottom-left-radius: 5px;
+}
+
+.reticle i:nth-child(4) {
+    right: 0;
+    bottom: 0;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-bottom-right-radius: 5px;
+}
+
+.reticle__label {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background-color: rgba(4, 6, 10, .72);
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: .08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.reticle__label::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background-color: var(--teal);
+    box-shadow: 0 0 10px var(--teal);
+}
+
+.reticle__hint {
+    font-weight: 400;
+    letter-spacing: .02em;
+    text-transform: none;
+    color: var(--fg-3);
+}
+
+/* Lectura del taller, al pie: la parada en la que se está y los ángulos del brazo, en vivo. Solo en
+   pantallas amplias con la escena andando; va del lado que el panel de esa parada deja libre. */
+.readout {
+    position: fixed;
+    right: max(var(--gutter), 76px);
+    bottom: 22px;
+    z-index: 30;
+    display: none;
+    gap: 5px;
+    padding: 11px 15px 11px 17px;
+    border-radius: 14px;
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: .07em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--fg-3);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .3s var(--ease), transform .3s var(--ease);
+}
+
+.readout.is-left {
+    right: auto;
+    left: var(--gutter);
+}
+
+.readout.is-on {
+    opacity: 1;
+    transform: none;
+}
+
+/* un filo de luz a la izquierda, como el de los instrumentos del taller */
+.readout::before {
+    content: '';
+    position: absolute;
+    top: 11px;
+    bottom: 11px;
+    left: 0;
+    width: 2px;
+    border-radius: 2px;
+    background-image: linear-gradient(to bottom, var(--teal), var(--blue));
+    box-shadow: 0 0 10px var(--teal);
+}
+
+.readout p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.readout b {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+}
+
+.readout strong {
+    font-weight: 500;
+    color: var(--teal);
+}
+
+.readout__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--success);
+    box-shadow: 0 0 10px var(--success);
+}
+
+.readout__keys {
+    display: inline-flex;
+    gap: 4px;
+    margin-left: auto;
+    padding-left: 14px;
+}
+
+.readout kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    font: inherit;
+    font-size: .6875rem;
+    line-height: 1;
+    color: var(--fg-2);
+}
+
+.readout__arm b {
+    margin-right: 5px;
 }
 
 /*--------------------- paradas --------------------------*/
@@ -733,7 +1062,7 @@ main {
 
 .hero__title {
     margin-top: 22px;
-    font-size: clamp(2.75rem, 1.4rem + 5vw, 5.25rem);
+    font-size: clamp(2.75rem, 1.4rem + 5vw, 6rem);
     line-height: .94;
     letter-spacing: -.05em;
     text-shadow: 0 6px 40px rgba(4, 6, 10, .8);
@@ -770,40 +1099,59 @@ main {
     margin-top: 28px;
 }
 
+/* los tres datos, en una sola tira de vidrio con divisiones */
 .hero__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 30rem;
     margin-top: 30px;
-    font-size: .875rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font-size: .8125rem;
+    line-height: 1.35;
     color: var(--fg-2);
 }
 
 .hero__facts li {
-    padding: 7px 13px;
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    padding: 14px 16px;
+}
+
+.hero__facts li+li {
+    border-left: 1px solid var(--line);
+}
+
+.hero__facts strong {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.03em;
+    color: var(--teal);
+    text-shadow: 0 0 22px rgba(79, 198, 206, .5);
+}
+
+.scroll-hint {
+    position: absolute;
+    bottom: 22px;
+    left: 50%;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 16px 7px 10px;
     border: 1px solid var(--line);
     border-radius: 999px;
     background-color: var(--glass);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-}
-
-.hero__facts strong {
-    margin-right: 3px;
-    font-family: var(--font-display);
-    font-weight: 600;
-    color: var(--teal);
-}
-
-.scroll-hint {
-    position: absolute;
-    bottom: 26px;
-    left: 50%;
-    display: none;
-    align-items: center;
-    gap: 10px;
     font-size: .8125rem;
-    color: var(--fg-3);
+    white-space: nowrap;
+    color: var(--fg-2);
     transform: translateX(-50%);
     transition: opacity .4s var(--ease);
 }
@@ -814,19 +1162,19 @@ main {
 
 .scroll-hint__mouse {
     position: relative;
-    width: 20px;
-    height: 32px;
+    width: 16px;
+    height: 26px;
     border: 1.5px solid var(--fg-3);
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
 .scroll-hint__mouse::after {
     content: '';
     position: absolute;
-    top: 6px;
+    top: 5px;
     left: 50%;
     width: 3px;
-    height: 6px;
+    height: 5px;
     margin-left: -1.5px;
     border-radius: 2px;
     background-color: var(--teal);
@@ -845,7 +1193,7 @@ main {
 
     100% {
         opacity: 0;
-        transform: translateY(11px);
+        transform: translateY(9px);
     }
 }
 
@@ -853,7 +1201,9 @@ main {
 
 .panel {
     position: relative;
-    width: min(100%, 448px);
+    /* (lo de adentro se apila dentro del panel: las luces de fondo no se escapan por debajo) */
+    isolation: isolate;
+    width: min(100%, 464px);
     padding: clamp(20px, 2.2vw, 30px);
     overflow: hidden;
     border: 1px solid var(--line);
@@ -875,17 +1225,19 @@ main {
     width: min(100%, 780px);
 }
 
-/* un resplandor del color del proyecto en la esquina */
+/* Dos luces del color del proyecto por detrás del texto: una fija en la esquina y otra que acompaña
+   al puntero (script.js mueve --mx y --my; sin puntero queda fuera del panel). */
 .panel::before {
     content: '';
     position: absolute;
-    top: -120px;
-    left: -80px;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: -1;
-    width: 320px;
-    height: 320px;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 32%, transparent), transparent);
+    background:
+        radial-gradient(380px circle at var(--mx, -500px) var(--my, -500px), color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
+        radial-gradient(160px circle at 80px 40px, color-mix(in srgb, var(--accent) 32%, transparent), transparent);
     pointer-events: none;
 }
 
@@ -898,6 +1250,30 @@ main {
     height: 1px;
     background-image: linear-gradient(90deg, transparent, var(--accent), transparent);
     opacity: .7;
+    pointer-events: none;
+}
+
+/* El borde, donde el navegador lo permite, es un filo de luz: arranca en el color del proyecto,
+   se apaga a lo largo del panel y vuelve a asomar en la esquina opuesta. */
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) and (color: color-mix(in srgb, red, blue)) {
+    .panel {
+        border: 0;
+    }
+
+    .panel::after {
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: auto;
+        padding: 1px;
+        border-radius: inherit;
+        background-image: linear-gradient(145deg, color-mix(in srgb, var(--accent) 80%, transparent), rgba(255, 255, 255, .17) 16%, rgba(255, 255, 255, .06) 52%, color-mix(in srgb, var(--accent) 42%, transparent));
+        opacity: 1;
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+    }
 }
 
 .panel__head {
@@ -916,8 +1292,12 @@ main {
 }
 
 .panel__kicker {
-    font-size: .8125rem;
+    font-family: var(--font-mono);
+    font-size: .75rem;
     font-weight: 500;
+    letter-spacing: .07em;
+    line-height: 1.4;
+    text-transform: uppercase;
     color: var(--fg-3);
 }
 
@@ -1027,12 +1407,15 @@ main {
     grid-template-columns: 76px minmax(0, 1fr);
     align-items: baseline;
     gap: 12px;
-    padding: 10px 0;
+    padding: 9px 0;
     border-bottom: 1px solid var(--line);
 }
 
 .meta dt {
-    font-size: .8125rem;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
     color: var(--fg-3);
 }
 
@@ -1145,8 +1528,10 @@ main {
 
 .timeline span {
     grid-row: span 2;
-    padding-top: 2px;
-    font-size: .8125rem;
+    padding-top: 3px;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: .02em;
     color: var(--teal);
 }
 
@@ -1384,7 +1769,13 @@ main {
 @media screen and (max-width: 899.98px) {
 
     .scene-shade {
-        background: linear-gradient(to bottom, rgba(4, 6, 10, .5), transparent 16%, transparent 40%, rgba(4, 6, 10, .82) 78%);
+        background: linear-gradient(to bottom, transparent 40%, rgba(4, 6, 10, .82) 78%);
+    }
+
+    /* la franja de arriba, más cerrada: acá el texto de los paneles pasa justo por debajo del nombre */
+    .top-fade {
+        height: 108px;
+        background: linear-gradient(to bottom, rgba(4, 6, 10, .97), rgba(4, 6, 10, .9) 52%, rgba(4, 6, 10, 0));
     }
 
     .station {
@@ -1403,8 +1794,62 @@ main {
         background-color: var(--glass-strong);
     }
 
+    /* el rótulo del proyecto va en su propio renglón, debajo del logo y del estado: así entra entero */
+    .panel__head {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 12px;
+    }
+
+    .panel__head .status {
+        grid-row: 1;
+        grid-column: 2;
+        justify-self: end;
+    }
+
+    .panel__head .panel__kicker {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
     .hero__actions .btn {
         flex: 1 1 auto;
+    }
+
+    .hero__facts li {
+        padding: 12px;
+    }
+
+    /* Las tecnologías van como texto corrido en vez de etiquetas: se leen igual y el panel
+       queda bastante más corto, con la escena a la vista más tiempo. */
+    .meta div {
+        grid-template-columns: 68px minmax(0, 1fr);
+    }
+
+    .meta .chips {
+        display: block;
+    }
+
+    .meta .chips li {
+        display: inline;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        font-size: .875rem;
+        line-height: 1.5;
+    }
+
+    /* (el punto va pegado a lo que separa: el renglón puede cortarse después, nunca antes) */
+    .meta .chips li:not(:last-child)::after {
+        content: '\00a0· ';
+        color: var(--fg-3);
+    }
+}
+
+/* teléfonos angostos: el lugar va sin el país, para que entre la hora */
+@media screen and (max-width: 419.98px) {
+    .pill__extra {
+        display: none;
     }
 }
 
@@ -1414,12 +1859,12 @@ main {
 
     .panel,
     .pill,
-    .hero__facts li,
+    .hero__facts,
+    .scroll-hint,
     .icon-btn,
     .btn--glass,
     .nav,
-    .mobile-nav,
-    .tip {
+    .mobile-nav {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
@@ -1433,7 +1878,8 @@ main {
     }
 
     .pill,
-    .hero__facts li,
+    .hero__facts,
+    .scroll-hint,
     .icon-btn {
         background-color: rgba(9, 13, 19, .86);
     }
@@ -1455,6 +1901,14 @@ main {
 
     .hero__title span {
         filter: none;
+    }
+}
+
+/* pantallas amplias con mouse y la escena andando: aparece la lectura del taller */
+@media screen and (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+
+    html.js:not(.no-3d):not(.is-loading) .readout {
+        display: grid;
     }
 }
 
@@ -1487,6 +1941,11 @@ main {
 
     .rail {
         display: grid;
+    }
+
+    /* (acá el recorrido se ve en la columna de paradas) */
+    .progress {
+        display: none;
     }
 
     /* los paneles de la derecha dejan libre la columna de paradas */
