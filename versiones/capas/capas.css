@@ -1255,6 +1255,18 @@ main {
     left: var(--margen);
 }
 
+/* ===== Cursor propio ===== */
+
+/* capas.js crea el punto y el aro en equipos con mouse y los mueve con transform, siguiendo al puntero.
+   Todavía no tienen dibujo, así que no se muestran. Sin esta regla eran dos bloques sueltos al final de la
+   página: el aro, con su palabra, la alargaba 26 px más la altura a la que estuviera el puntero (hasta una
+   pantalla entera de scroll vacío después de contacto) y la ensanchaba hacia la derecha. El día que se
+   dibujen tienen que ir con position: fixed, para que sigan sin ocupar lugar. */
+.cursor,
+.cursor__aro {
+    display: none;
+}
+
 /* ===== Pantallas medianas y chicas ===== */
 
 @media (max-width: 1180px) {
