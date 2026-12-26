@@ -225,7 +225,8 @@ export function materialMatcap(uniforms, matcap, { litofania = false, franjas = 
             .replace('#include <opaque_fragment>', `${FRAGMENTO_CALOR}
                 outgoingLight += hiloBrasa * 0.5;
                 #ifdef LITOFANIA
-                    outgoingLight += litofania;
+                    // (la mitad: la versión liviana se dibuja con el doble de exposición)
+                    outgoingLight += litofania * 0.5;
                 #endif
                 #include <opaque_fragment>`);
     };

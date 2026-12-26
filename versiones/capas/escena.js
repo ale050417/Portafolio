@@ -152,7 +152,11 @@ function matcap(metal) {
 export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertura }) {
     const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: liviana, powerPreference: 'high-performance', stencil: false });
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    // (la liviana no tiene luces: con más exposición queda pareja con la completa)
+    renderer.toneMappingExposure = liviana ? 2.1 : 1.05;
+    // Los avisos del compilador de la placa (en Windows, los X4122 de precisión) son ruido: solo se muestran
+    // en el laboratorio. Además, sin esa revisión los materiales arrancan más rápido.
+    renderer.debug.checkShaderErrors = Boolean(laboratorio);
     renderer.info.autoReset = false;
     let ratio = Math.min(devicePixelRatio, liviana ? 1.5 : 2);
     renderer.setPixelRatio(ratio);

@@ -12,11 +12,12 @@ const laboratorio = consulta.has('lab');
 // ===== Qué versión corresponde a este equipo =====
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches || consulta.get('lab') === 'quieto';
 const tactil = matchMedia('(pointer: coarse)').matches;
-const angosta = matchMedia('(max-width: 900px)');
+// (la misma condición que en capas.css: el teléfono acostado no cuenta, ahí el contenido va en dos columnas)
+const angosta = matchMedia('(max-width: 640px), (max-width: 900px) and (min-height: 501px)');
 const punteroFino = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const pedida = consulta.get('calidad');
 // liviana: teléfonos y pantallas angostas (o a pedido, con ?calidad=baja); completa con ?calidad=alta
-const liviana = pedida === 'baja' || (pedida !== 'alta' && (tactil || angosta.matches));
+const liviana = pedida === 'baja' || (pedida !== 'alta' && (tactil || angosta.matches || window.innerWidth <= 900));
 
 raiz.classList.add(liviana ? 'liviana' : 'completa');
 if (quieto) raiz.classList.add('quieto');
@@ -590,7 +591,13 @@ window.addEventListener('scroll', () => {
     scrollPendiente = true;
 }, { passive: true });
 
+// En los teléfonos la barra del navegador aparece y se esconde al deslizar, y cada vez avisa un cambio de
+// tamaño: si solo cambió un poco el alto no se toca nada, para que la pieza no salte.
+let anchoMedido = window.innerWidth;
+
 window.addEventListener('resize', () => {
+    if (tactil && window.innerWidth === anchoMedido && Math.abs(window.innerHeight - alto) < 160) return;
+    anchoMedido = window.innerWidth;
     medir();
     scrollPendiente = true;
     escena?.zona(zonaLibre());
@@ -634,7 +641,9 @@ function arrancar() {
     leerScroll();
     cambiarParada(parada);
     requestAnimationFrame(cuadro);
-    encender();
+    // en los teléfonos la escena arranca cuando la página ya cargó, para que se pueda leer y tocar enseguida
+    if (liviana && document.readyState !== 'complete') window.addEventListener('load', () => setTimeout(encender, 150), { once: true });
+    else encender();
 }
 
 // los renglones se cortan con la fuente ya cargada; si tarda, se arranca igual

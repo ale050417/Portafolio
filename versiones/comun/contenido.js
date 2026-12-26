@@ -58,8 +58,8 @@ export const PROYECTOS = [
         tipo: 'App Android y iOS',
         estado: 'En desarrollo activo',
         color: '#ff7a6b',
-        lema: 'Turnos de barbería en Puerto Iguazú, sin llamadas ni esperas.',
-        descripcion: 'El cliente reserva cuando quiere y la barbería maneja agenda, servicios y equipo desde el teléfono. Está pensada para una zona de frontera: tolera los cortes de señal y avisa cuando algo no se pudo guardar.',
+        lema: 'La gestión de turnos para barberías, en una sola app.',
+        descripcion: 'Digitaliza el trabajo diario de una barbería: el cliente reserva en segundos y el dueño organiza agenda, servicios y equipo desde un solo lugar. Fue mi proyecto final de la carrera y está publicada en Google Play y en el App Store.',
         puntos: [
             'Alta de la barbería en cuatro pasos guiados',
             'Equipo con códigos de vinculación y permisos',
@@ -69,7 +69,7 @@ export const PROYECTOS = [
         capas: [
             ['App', ['Flutter', 'Dart', 'Riverpod', 'GoRouter']],
             ['Backend', ['Supabase', 'PostgreSQL', 'Row Level Security', 'Edge Functions']],
-            ['Servicios', ['Hive · sin conexión', 'Firebase Cloud Messaging', 'OpenStreetMap']],
+            ['Servicios', ['Hive · datos locales', 'Firebase Cloud Messaging', 'OpenStreetMap']],
         ],
         enlaces: [
             { texto: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.ibarra.fadely', marca: 'googleplay' },

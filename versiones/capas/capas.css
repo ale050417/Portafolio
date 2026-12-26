@@ -140,6 +140,11 @@ textarea {
     touch-action: pan-y;
 }
 
+/* en los teléfonos el lienzo mide lo mismo con la barra del navegador a la vista o escondida (100vh) */
+.liviana .escena {
+    height: 100vh;
+}
+
 .con-escena-lista .escena {
     opacity: 1;
 }
@@ -793,6 +798,7 @@ main {
 .pila tr:nth-last-child(2) th::before { content: '2'; }
 .pila tr:nth-last-child(3) th::before { content: '3'; }
 .pila tr:nth-last-child(4) th::before { content: '4'; }
+.pila tr:nth-last-child(5) th::before { content: '5'; }
 
 .pila td {
     color: var(--suave);
@@ -814,6 +820,7 @@ main {
 .js .ficha.es-visible .pila tr:nth-last-child(2) { transition-delay: .37s; }
 .js .ficha.es-visible .pila tr:nth-last-child(3) { transition-delay: .49s; }
 .js .ficha.es-visible .pila tr:nth-last-child(4) { transition-delay: .61s; }
+.js .ficha.es-visible .pila tr:nth-last-child(5) { transition-delay: .73s; }
 
 /* ----- trayectoria ----- */
 
@@ -862,6 +869,8 @@ main {
 
 .canales__email {
     display: flex;
+    /* sin esto el email no se achica y ensancha la página entera en los teléfonos */
+    min-width: 0;
     flex: 1 1 100%;
     gap: 8px;
 }
@@ -1241,6 +1250,11 @@ main {
     font-variant-numeric: tabular-nums;
 }
 
+/* (la línea que se va no se dibuja: si no, las dos quedan pegadas) */
+.estado__gcode .sale {
+    display: none;
+}
+
 .estado__gcode {
     margin-left: auto !important;
     overflow: hidden;
@@ -1275,7 +1289,8 @@ main {
     }
 }
 
-@media (max-width: 900px) {
+/* (la misma condición está en capas.js, en `angosta`: un teléfono acostado no entra acá, va a dos columnas) */
+@media (max-width: 640px), (max-width: 900px) and (min-height: 501px) {
     :root {
         --margen: 16px;
         --columna: 100%;
@@ -1299,13 +1314,17 @@ main {
     }
 
     .velo {
-        background: linear-gradient(180deg, rgba(10, 10, 11, .75) 0, rgba(10, 10, 11, 0) 96px);
+        /* arriba, para el encabezado; abajo, para que el texto del inicio se lea sobre la máquina */
+        background:
+            linear-gradient(180deg, rgba(10, 10, 11, .75) 0, rgba(10, 10, 11, 0) 96px),
+            linear-gradient(180deg, rgba(10, 10, 11, 0) 34%, rgba(10, 10, 11, .84) 56%);
     }
 
     /* arriba queda el visor con la pieza; abajo, el contenido en su flujo normal */
     .tramo {
         align-items: flex-start;
         min-height: 0;
+        padding: 50vh 12px 20px;
         padding: 50svh 12px 20px;
     }
 
@@ -1313,8 +1332,14 @@ main {
         padding-bottom: calc(var(--barra) + 72px);
     }
 
+    /* el inicio ocupa justo una pantalla: el texto se apoya abajo, sobre la barra de estado, y la pieza usa
+       lo que queda libre arriba (lo mide zonaLibre, en capas.js) */
     .tramo--inicio {
-        padding-top: 46svh;
+        align-items: flex-end;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding-top: 210px;
+        padding-bottom: var(--barra);
     }
 
     .hero {
@@ -1331,6 +1356,16 @@ main {
 
     .hero__acciones .btn {
         flex: 1;
+        max-width: 280px;
+    }
+
+    .captura__barra {
+        height: 44px;
+    }
+
+    .captura__pestanas button {
+        height: 36px;
+        line-height: 36px;
     }
 
     .ficha {
@@ -1381,11 +1416,7 @@ main {
 
 /* teléfonos chicos o bajitos: el inicio se compacta para que la pieza y el texto no se pisen y los
    botones queden a la vista sin bajar */
-@media (max-width: 900px) and (max-height: 740px), (max-width: 380px) {
-    .tramo--inicio {
-        padding-top: 41svh;
-    }
-
+@media (max-width: 640px) and (max-height: 740px), (max-width: 900px) and (min-height: 501px) and (max-height: 740px), (max-width: 380px) {
     .hero {
         padding: 12px 4px 20px;
     }
@@ -1469,6 +1500,150 @@ main {
 
     #contacto .ficha__pie {
         padding-top: 12px;
+    }
+}
+
+/* Teléfono acostado: dos columnas, como en escritorio, y sin la interfaz de la impresora, que no entra. */
+@media (min-width: 641px) and (max-height: 500px) {
+    :root {
+        --margen: 20px;
+        --columna: 50vw;
+        --barra: 0px;
+    }
+
+    .vista,
+    .leyenda,
+    .regla,
+    .estado,
+    .hero__texto--extra,
+    .hero__idea {
+        display: none;
+    }
+
+    .cabecera {
+        height: 52px;
+    }
+
+    .tramo {
+        padding-top: 64px;
+        padding-bottom: 20px;
+    }
+
+    .hero__lugar {
+        margin-bottom: 10px;
+        font-size: 13px;
+    }
+
+    .hero__titulo {
+        font-size: clamp(32px, 5vw, 42px);
+    }
+
+    .hero__rol {
+        margin-top: 8px;
+        font-size: 17px;
+    }
+
+    .hero__texto {
+        margin-top: 10px;
+        font-size: 14.5px;
+        line-height: 1.5;
+    }
+
+    .hero__acciones {
+        margin-top: 16px;
+    }
+
+    .ficha {
+        padding: 18px;
+        background: rgba(15, 15, 17, .95);
+    }
+
+    .ficha__dos {
+        grid-template-columns: 104px 1fr;
+        gap: 14px;
+    }
+
+    .trayectoria li {
+        grid-template-columns: 84px 1fr;
+        gap: 4px 12px;
+    }
+
+    .trayectoria span:last-child {
+        grid-column: 2;
+        text-align: left;
+    }
+}
+
+/* con los dedos: letra de 16 px en los campos (con menos, el iPhone hace zoom solo al tocarlos) */
+@media (pointer: coarse) {
+    .campo input,
+    .campo textarea {
+        font-size: 16px;
+    }
+}
+
+/* El email entra completo en cualquier ancho de ficha: primero el botón de copiar queda solo con su ícono,
+   después se va el sobre y, en los teléfonos más angostos, baja un poco la letra. */
+.canales {
+    container-type: inline-size;
+}
+
+@media (max-width: 640px) {
+    /* (la luz de color ya dice en qué anda la impresora) */
+    #estadoFase {
+        display: none;
+    }
+
+    .btn,
+    .captura__pestanas button {
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 380px) {
+    .hero__hora,
+    .captura__puntos,
+    .estado__barra {
+        display: none;
+    }
+
+    .hero__acciones .btn {
+        padding: 0 12px;
+    }
+
+    .estado {
+        justify-content: space-between;
+    }
+}
+
+@container (max-width: 400px) {
+    .copiar {
+        justify-content: center;
+        flex: none;
+        width: 44px;
+        padding: 0;
+    }
+
+    .copiar .copy-btn__label {
+        display: none;
+    }
+}
+
+@container (max-width: 340px) {
+    .canales__email .canal {
+        padding: 0 12px;
+        font-size: 14px;
+    }
+
+    .canales__email .canal .icono {
+        display: none;
+    }
+}
+
+@container (max-width: 290px) {
+    .canales__email .canal {
+        padding: 0 10px;
+        font-size: 11.75px;
     }
 }
 
