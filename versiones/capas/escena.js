@@ -7,11 +7,8 @@
 //   completa  materiales físicos con mapa de entorno, sombras y el resplandor del filamento caliente
 //   liviana   sin luces ni post-procesado: matcaps, capas más gruesas y menos hilos. Es la de los teléfonos.
 import * as THREE from 'three';
-import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
-import { Font } from 'three/addons/loaders/FontLoader.js';
-import { gcode, gcodeCompleto, segmentoEn } from './trayectorias.js';
-import { LITOFANIA, SOPORTE, litofania, logoOrbita, mate, nombre, sello } from './piezas.js';
-import { LOGOS } from './logos.js';
+import { BOQUILLAS, gcode, gcodeCompleto, segmentoEn } from './trayectorias.js';
+import { LITOFANIA, SOPORTE } from './piezas.js';
 import { geometriaDeHilos, lineasDeViaje, materialDeSombra, materialFisico, materialMatcap } from './hilos.js';
 import { PASO, crearMaquina } from './maquina.js';
 
@@ -20,8 +17,6 @@ const tinta = (hex) => new THREE.Color(hex);
 const limitar = (valor, minimo = 0, maximo = 1) => Math.min(maximo, Math.max(minimo, valor));
 const suave = (t) => t * t * (3 - 2 * t);
 
-// (la misma tipografía de los títulos, en su archivo original: de sus contornos salen las letras impresas)
-const FUENTE = 'https://cdn.jsdelivr.net/fontsource/fonts/sora@latest/latin-700-normal.ttf';
 const RETRATO = '/assets/alexander-ibarra-480.webp';
 
 // Una pieza por sección, en el orden de la página. `paleta` son los filamentos (el «tinte» de cada hilo es
@@ -42,51 +37,6 @@ const PIEZAS = [
 const COLOR_SOPORTE = '#7d8794';
 // la vista «por tipo de línea» del laminador: perímetro, relleno, capa sólida y soporte
 const COLOR_TIPOS = ['#ff9f43', '#d64545', '#b469e8', '#4fc27a'];
-
-// ===== De la tipografía a las islas que se imprimen =====
-// Cada isla es una letra (o una parte suelta de una letra): su contorno y sus huecos, como listas de [x, y].
-//   detalle  en cuántos tramos se parte cada curva de la letra
-function islasDe(fuente, texto, tamano, detalle = 5) {
-    return fuente.generateShapes(texto, tamano).map((forma) => {
-        const { shape, holes } = forma.extractPoints(detalle);
-        return [shape, ...holes].map((anillo) => {
-            const puntos = [];
-            anillo.forEach((p) => {
-                const previo = puntos[puntos.length - 1];
-                if (!previo || Math.hypot(p.x - previo[0], p.y - previo[1]) > 1e-4) puntos.push([p.x, p.y]);
-            });
-            const [primero, ultimo] = [puntos[0], puntos[puntos.length - 1]];
-            if (puntos.length > 3 && Math.hypot(primero[0] - ultimo[0], primero[1] - ultimo[1]) < 1e-4) puntos.pop();
-            return puntos;
-        });
-    });
-}
-
-function cajaDe(islas) {
-    const caja = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-    islas.forEach((isla) => isla.forEach((anillo) => anillo.forEach(([x, y]) => {
-        caja.x0 = Math.min(caja.x0, x);
-        caja.x1 = Math.max(caja.x1, x);
-        caja.y0 = Math.min(caja.y0, y);
-        caja.y1 = Math.max(caja.y1, y);
-    })));
-    return caja;
-}
-
-const ubicar = (islas, k, dx, dy) => islas.map((isla) => isla.map((anillo) => anillo.map(([x, y]) => [x * k + dx, y * k + dy])));
-
-// el nombre en dos renglones, centrado en la cama (256 × 256) y de `ancho` milímetros
-function islasDelNombre(fuente, ancho, detalle) {
-    const renglones = [islasDe(fuente, 'Alexander', 10, detalle), islasDe(fuente, 'Ibarra', 10, detalle)];
-    const cajas = renglones.map(cajaDe);
-    const k = ancho / Math.max(...cajas.map((c) => c.x1 - c.x0));
-    const altos = cajas.map((c) => (c.y1 - c.y0) * k);
-    const separacion = 7;
-    const total = altos[0] + separacion + altos[1];
-    // (en la cama, Y crece hacia el fondo: el primer renglón va atrás)
-    const abajo = [128 - total / 2 + altos[1] + separacion, 128 - total / 2];
-    return renglones.flatMap((islas, i) => ubicar(islas, k, 128 - ((cajas[i].x0 + cajas[i].x1) / 2) * k, abajo[i] - cajas[i].y0 * k));
-}
 
 // ===== El retrato, para la litofanía: la foto y su luminancia =====
 async function leerRetrato(columnas, filas) {
@@ -149,7 +99,11 @@ function matcap(metal) {
 }
 
 // ===== La escena =====
-export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertura }) {
+//   trazador  a quién se le piden los trazados de las piezas (pedidos.js)
+export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertura, trazador }) {
+    // (se empieza a bajar ya, mientras se arma lo demás)
+    const extras = liviana ? null : import('./completa.js');
+
     const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: liviana, powerPreference: 'high-performance', stencil: false });
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     // (la liviana no tiene luces: con más exposición queda pareja con la completa)
@@ -168,11 +122,7 @@ export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertu
 
     const camera = new THREE.PerspectiveCamera(30, 1, 12, 7000);
 
-    // la boquilla: ancho de línea, altura de capa, y cuánto se subdividen las curvas
-    // (en la versión completa, capas de 0,2: como una impresión de calidad, donde casi no se ven los escalones)
-    const cfg = liviana
-        ? { ancho: 1.0, alto: 0.55, cuerda: 2.6, ladosMax: 30, ralo: 5.6 }
-        : { ancho: 0.56, alto: 0.2, cuerda: 1.0, ladosMax: 80, ralo: 3.2 };
+    const cfg = BOQUILLAS[liviana ? 'liviana' : 'completa'];
 
     // ----- materiales de la máquina -----
     let mat;
@@ -187,7 +137,7 @@ export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertu
             laton: m(0xc49a45, true), tubo: m(0xe8e8e2),
         };
     } else {
-        const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+        const { RoomEnvironment } = await extras;
         const pmrem = new THREE.PMREMGenerator(renderer);
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
         pmrem.dispose();
@@ -261,9 +211,7 @@ export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertu
 
     function montar(pieza, trazado) {
         pieza.trazado = trazado;
-        // a qué altura del recorrido empieza cada capa (para el deslizador de capas)
-        pieza.inicios = new Float64Array(trazado.capas.length + 1).fill(trazado.largo);
-        for (let s = trazado.n - 1; s >= 0; s--) pieza.inicios[trazado.capaDe[s]] = trazado.acumulado[s];
+        pieza.inicios = trazado.inicios;
 
         const geometria = geometriaDeHilos(trazado, !liviana);
         const l = trazado.limites;
@@ -287,50 +235,31 @@ export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertu
         pieza.mm = -1;
     }
 
-    // la tipografía y el retrato se piden ya; las piezas se arman de a una, sin trabar la página
-    const fuente = new TTFLoader().loadAsync(FUENTE).then((json) => new Font(json));
-    const columnas = liviana ? 56 : 96;
-    const filas = Math.round(60 / cfg.alto);
-    const retrato = leerRetrato(columnas, filas);
-    const respiro = () => new Promise((listo) => setTimeout(listo, 0));
-
-    const RECETAS = [
-        async () => nombre(cfg, { islas: islasDelNombre(await fuente, liviana ? 132 : 150, liviana ? 2 : 5) }),
-        () => logoOrbita(cfg),
-        () => sello(cfg, LOGOS.fadely, { lado: 74 }),
-        () => sello(cfg, LOGOS.hefesto, { lado: 92 }),
-        () => sello(cfg, LOGOS.arduino, { lado: 66 }),
-        async () => {
-            const { luminancia, textura } = await retrato;
-            const pieza = piezas[5];
-            const desde = Math.max(3, Math.round(LITOFANIA.pie / cfg.alto)) * cfg.alto;
-            Object.assign(pieza.uniforms, {
-                uFoto: { value: textura },
-                uCaja: { value: new THREE.Vector4(-LITOFANIA.ancho / 2, desde, LITOFANIA.ancho, filas * cfg.alto) },
-                uMarco: { value: new THREE.Vector2(1.2 / columnas, 3.2 / filas) },
-                uLuz: { value: 0 },
-            });
-            return litofania(cfg, { luminancia, columnas, filas });
-        },
-        () => mate(cfg),
-    ];
+    // el retrato: la foto se lee recién cuando le toca, para no competir con lo que se ve primero
+    async function datosDelRetrato() {
+        const columnas = liviana ? 56 : 96;
+        const filas = Math.round(60 / cfg.alto);
+        const { luminancia, textura } = await leerRetrato(columnas, filas);
+        const desde = Math.max(3, Math.round(LITOFANIA.pie / cfg.alto)) * cfg.alto;
+        Object.assign(piezas[5].uniforms, {
+            uFoto: { value: textura },
+            uCaja: { value: new THREE.Vector4(-LITOFANIA.ancho / 2, desde, LITOFANIA.ancho, filas * cfg.alto) },
+            uMarco: { value: new THREE.Vector2(1.2 / columnas, 3.2 / filas) },
+            uLuz: { value: 0 },
+        });
+        return { luminancia, columnas, filas };
+    }
 
     async function armar(i) {
         try {
-            montar(piezas[i], await RECETAS[i]());
+            montar(piezas[i], await trazador.pedir(i, i === 5 ? await datosDelRetrato() : undefined));
         } catch (error) {
             console.warn(`No se pudo armar la pieza ${i}:`, error);
         }
     }
 
-    // la primera, antes de mostrar nada; las demás, enseguida y en orden
+    // la primera, antes de mostrar nada (las demás, cuando la escena ya está andando: ver el final)
     await armar(0);
-    (async () => {
-        for (let i = 1; i < piezas.length; i++) {
-            await respiro();
-            await armar(i);
-        }
-    })();
 
     // La luz de la litofanía: una pantalla de luz que no está mientras la pieza se imprime (el cabezal necesita
     // ese lugar). Cuando la impresión termina y el cabezal se corre, entra deslizándose desde el fondo de la
@@ -356,12 +285,7 @@ export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertu
     // ===== Post-procesado (versión completa): el resplandor del filamento caliente y de la litofanía =====
     let composer = null;
     if (!liviana) {
-        const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
-            import('three/addons/postprocessing/EffectComposer.js'),
-            import('three/addons/postprocessing/RenderPass.js'),
-            import('three/addons/postprocessing/UnrealBloomPass.js'),
-            import('three/addons/postprocessing/OutputPass.js'),
-        ]);
+        const { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } = await extras;
         composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
         composer.addPass(new RenderPass(scene, camera));
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.12, 0.45, 1.2));
@@ -373,7 +297,7 @@ export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertu
     let avances = PIEZAS.map((_, i) => (i ? 0 : 1));
     // el nombre se imprime solo al abrir (la apertura); después lo maneja el deslizador de capas
     const inicio = { avance: apertura ? 0 : 1, reloj: 0, activa: Boolean(apertura) };
-    const DURACION_APERTURA = 7;
+    const DURACION_APERTURA = 5;
 
     const cabezal = { x: 0, y: 60, z: -40, cama: 0, listo: false };
     const trabajo = { quieto: 9, calor: 0, fase: 'calentando', indice: 0, linea: '', lineaDe: -1 };
@@ -590,7 +514,7 @@ export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertu
         // la apertura: la impresora arranca sola con el nombre
         if (inicio.activa) {
             inicio.reloj += dt;
-            const t = limitar((inicio.reloj - 0.5) / DURACION_APERTURA);
+            const t = limitar((inicio.reloj - 0.2) / DURACION_APERTURA);
             inicio.avance = t * t * (3 - 2 * t);
             if (t >= 1) inicio.activa = false;
         }
@@ -661,6 +585,27 @@ export async function crearEscena({ lienzo, liviana, quieto, laboratorio, apertu
     }
 
     medir();
+
+    // Los materiales se compilan en la placa sin trabar la página, y recién ahí se dibuja el primer cuadro.
+    // (en la completa se dibuja sobre el composer: el destino cambia el programa, así que se compila para él)
+    async function compilar() {
+        const destino = renderer.getRenderTarget();
+        if (composer) renderer.setRenderTarget(composer.readBuffer);
+        const listo = renderer.compileAsync(scene, camera);
+        renderer.setRenderTarget(destino);
+        await listo;
+    }
+    await compilar();
+
+    // las demás piezas, en orden y sin apuro: cada una se calcula en el otro hilo
+    (async () => {
+        for (let i = 1; i < piezas.length; i++) {
+            await armar(i);
+            // (la litofanía tiene su propio material: queda compilado antes de que aparezca)
+            if (i === 5) await compilar();
+        }
+        trazador.terminar();
+    })();
 
     return {
         cuadro,

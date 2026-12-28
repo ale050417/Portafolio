@@ -21,8 +21,8 @@
     --bien: #74cf93;
     --mal: #ff8b7b;
 
-    --sora: 'Sora', 'Segoe UI', system-ui, sans-serif;
-    --inter: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --sora: 'Sora', 'Sora respaldo', 'Segoe UI', system-ui, sans-serif;
+    --inter: 'Inter', 'Inter respaldo', 'Segoe UI', system-ui, sans-serif;
     --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
     --margen: clamp(24px, 5.2vw, 84px);
@@ -136,7 +136,7 @@ textarea {
 .escena {
     display: block;
     opacity: 0;
-    transition: opacity .9s ease;
+    transition: opacity .5s ease;
     touch-action: pan-y;
 }
 

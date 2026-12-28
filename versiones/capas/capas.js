@@ -4,6 +4,7 @@
 // completa igual, con un fondo quieto.
 
 import { iniciarSitio } from '/versiones/comun/sitio.js';
+import { crearTrazador } from './pedidos.js';
 
 const raiz = document.documentElement;
 const consulta = new URLSearchParams(location.search);
@@ -21,6 +22,10 @@ const liviana = pedida === 'baja' || (pedida !== 'alta' && (tactil || angosta.ma
 
 raiz.classList.add(liviana ? 'liviana' : 'completa');
 if (quieto) raiz.classList.add('quieto');
+
+// el trazado del nombre se calcula en otro hilo desde ya, mientras baja el resto de la escena
+const trazador = crearTrazador(liviana ? 'liviana' : 'completa');
+trazador.pedir(0).catch(() => { });
 
 iniciarSitio();
 
@@ -485,6 +490,7 @@ function puedeDibujar() {
 
 function sinEscena() {
     escena = null;
+    trazador.terminar();
     raiz.classList.add('sin-escena');
     raiz.classList.remove('con-escena-lista');
     if (maquina) maquina.hidden = true;
@@ -515,6 +521,7 @@ async function encender() {
             liviana,
             quieto,
             laboratorio,
+            trazador,
             // la apertura (el cabezal busca el origen y arranca el nombre) se ve una sola vez por visita
             apertura: !quieto && !sessionStorage.getItem('capas:apertura') && window.scrollY < 40,
         });
@@ -641,9 +648,8 @@ function arrancar() {
     leerScroll();
     cambiarParada(parada);
     requestAnimationFrame(cuadro);
-    // en los teléfonos la escena arranca cuando la página ya cargó, para que se pueda leer y tocar enseguida
-    if (liviana && document.readyState !== 'complete') window.addEventListener('load', () => setTimeout(encender, 150), { once: true });
-    else encender();
+    // (primero se pinta el texto: la escena arranca en el cuadro siguiente)
+    requestAnimationFrame(() => setTimeout(encender, 0));
 }
 
 // los renglones se cortan con la fuente ya cargada; si tarda, se arranca igual

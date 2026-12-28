@@ -1,0 +1,14 @@
+{
+    "name": "portafolio-herramientas",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "construir": "node construir.mjs",
+        "letras": "node letras.mjs"
+    },
+    "dependencies": {
+        "esbuild": "0.28.2",
+        "opentype.js": "1.3.4",
+        "three": "0.186.1"
+    }
+}

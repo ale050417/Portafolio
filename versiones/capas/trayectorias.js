@@ -3,6 +3,13 @@
 //
 // Todo va en milímetros de impresora: X a la derecha, Y hacia el fondo, Z hacia arriba.
 
+// La boquilla de cada calidad: ancho de línea, altura de capa, y cuánto se subdividen las curvas.
+// (en la versión completa, capas de 0,2: como una impresión de calidad, donde casi no se ven los escalones)
+export const BOQUILLAS = {
+    liviana: { ancho: 1.0, alto: 0.55, cuerda: 2.6, ladosMax: 30, ralo: 5.6 },
+    completa: { ancho: 0.56, alto: 0.2, cuerda: 1.0, ladosMax: 80, ralo: 3.2 },
+};
+
 export const TIPO = { PERIMETRO: 0, RELLENO: 1, SOLIDO: 2, SOPORTE: 3 };
 
 // (velocidades de impresión típicas para PLA, en mm/s: salen en el G-code y en el tiempo estimado)
