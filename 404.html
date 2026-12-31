@@ -4,43 +4,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Esa página no existe — Alexander Ibarra</title>
+    <title>Esa página no existe | Alexander Ibarra</title>
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#0A0A0B">
-    <meta name="color-scheme" content="dark">
-
+    <meta name="theme-color" content="#ffffff">
     <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=Sora:wght@400..700&display=swap">
-    <!-- los mismos estilos de la portada, sin la escena: queda el fondo de capas quieto -->
-    <link rel="stylesheet" href="/versiones/capas/capas.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&amp;display=swap">
     <style>
-        .perdida {
-            display: grid;
-            align-content: center;
-            min-height: 100vh;
-            padding: 24px var(--margen);
-        }
+        :root { --azul: #002fa7; --tinta: #0d1220; --gris: #3c4456; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #fff; color: var(--tinta); font: 400 1.125rem/1.5 'Onest', system-ui, sans-serif; text-align: center; }
+        main { max-width: 34rem; }
+        svg { width: 96px; height: 96px; border-radius: 22.5%; }
+        h1 { margin: 28px 0 8px; font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 500; line-height: 1.05; letter-spacing: -.05em; }
+        p { margin: 0; color: var(--gris); }
+        a { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; margin-top: 28px; padding: 0 28px; border-radius: 27px; background: var(--azul); color: #fff; font-weight: 500; text-decoration: none; transition: background .2s; }
+        a:hover { background: var(--tinta); }
+        a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 4px; }
     </style>
 </head>
 
-<body class="sin-escena">
-    <div class="fondo" aria-hidden="true"></div>
-
-    <main class="perdida">
-        <div class="hero">
-            <p class="hero__lugar">Error 404</p>
-            <h1 class="hero__titulo">Esta página no existe</h1>
-            <p class="hero__texto">Puede que el enlace esté mal escrito o que la página ya no esté.</p>
-            <div class="hero__acciones">
-                <a class="btn btn--primario" href="/">Ir al inicio</a>
-                <a class="btn" href="/#contacto">Contactame</a>
-            </div>
-        </div>
+<body>
+    <main>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#002fa7"/><path fill="#fff" fill-rule="evenodd" d="M35 13h15v38H39.5v-8.5H25.8L20.5 51H8.5ZM39.5 24.5 31.6 34h7.9Z"/></svg>
+        <h1>Esta página no existe</h1>
+        <p>Puede que el enlace esté mal escrito o que la página ya no esté.</p>
+        <a href="/">Ir al inicio</a>
     </main>
 </body>
 

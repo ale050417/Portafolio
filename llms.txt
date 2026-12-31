@@ -1,0 +1,24 @@
+# Alexander Ibarra, desarrollador mobile y web
+
+Alexander Ibarra es Analista de Sistemas y desarrollador de software en Puerto Iguazú, Misiones, Argentina.
+Desarrolla apps móviles con Flutter y plataformas web con Next.js y React. Es cofundador y CPO de Órbita, fundó Hefesto 3D y enseña robótica desde 2021.
+Tiene tres apps publicadas en Google Play y tres en el App Store. Busca trabajo remoto en mobile o web.
+
+Sitio: https://www.alexanderibarra.com.ar/
+LinkedIn: https://www.linkedin.com/in/alexander-ibarra-179238170/
+GitHub: https://github.com/ale050417
+Contacto: alexanderibarra.dev@gmail.com
+CV: https://www.alexanderibarra.com.ar/assets/Alexander_Ibarra_CV.pdf
+
+## Proyectos publicados
+- Órbita (https://www.orbita.site/): plataforma para que cada comercio tenga su tienda online, con catálogo, stock, ventas y clientes en un solo panel. Cofundador y CPO, junto a dos cofundadores. Next.js, React, NestJS, Prisma, PostgreSQL. La app del equipo, «Órbita Equipo», está en el App Store (https://apps.apple.com/ar/app/id6851379072).
+- Fadely (https://play.google.com/store/apps/details?id=com.ibarra.fadely y https://apps.apple.com/app/id6829031654): app de turnos para barberías, en Google Play y App Store. Producto, diseño y desarrollo. Flutter, Riverpod, Supabase, PostgreSQL, Firebase.
+- Hefesto 3D (https://hefesto3d.com.ar/): emprendimiento de impresión 3D a pedido, con web y app propias en Google Play (https://play.google.com/store/apps/details?id=ar.com.hefesto3d.hefesto) y App Store (https://apps.apple.com/ar/app/id6834978841). Fundador, diseño y desarrollo. Next.js, TypeScript, Flutter, PostgreSQL, Drizzle ORM.
+- Arduino IOT (https://play.google.com/store/apps/details?id=com.alexander.appiot): app que muestra en vivo los sensores de un Arduino por Bluetooth. Diseño, app y firmware. Flutter, C++.
+
+## Recorrido
+- Cofundador y CPO de Órbita, 2026 a hoy
+- Analista de Sistemas, IAES, 2026
+- Fundador de Hefesto 3D, 2022 a hoy
+- Facilitador técnico en la Escuela de Robótica, 2021 a hoy
+- Técnico en Informática, EPET N.º 4 O.E.A., 2014 a 2019

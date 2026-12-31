@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-    <!-- la A de Alexander: geométrica y plana. Con el navegador en modo oscuro se invierte, para que no se pierda -->
-    <style>
-        .fondo { fill: #0c0d10; }
-        .letra { fill: #f3f1ec; }
-        @media (prefers-color-scheme: dark) {
-            .fondo { fill: #f3f1ec; }
-            .letra { fill: #0c0d10; }
-        }
-    </style>
-    <rect class="fondo" width="64" height="64" rx="14"/>
-    <path class="letra" fill-rule="evenodd" d="M12.20 49.54L30.35 15.66L33.65 15.66L51.80 49.54ZM32.00 30.85L35.53 37.44L28.47 37.44ZM24.94 44.04L39.06 44.04L42.01 49.54L21.99 49.54Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#002fa7"/><path fill="#fff" d="M35 13h15v38H39.5v-8.500H25.800L20.500 51H8.500ZM39.500 24.500 31.600 34h7.900Z" fill-rule="evenodd"/></svg>
